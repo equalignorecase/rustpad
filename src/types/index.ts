@@ -97,4 +97,7 @@ export type Command =
   | "wrap"
   | "folder"
   | "nextTab"
-  | "previousTab";
+  | "previousTab"
+  | "zoomIn"
+  | "zoomOut"
+  | "zoomReset";

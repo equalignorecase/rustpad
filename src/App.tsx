@@ -11,11 +11,17 @@ import { SettingsDialog } from "./components/dialogs/SettingsDialog";
 import { CommandPalette } from "./components/dialogs/CommandPalette";
 import { UnsavedChangesDialog } from "./components/dialogs/UnsavedChangesDialog";
 import { ToastSystem } from "./components/dialogs/ToastSystem";
-import { useWorkspace } from "./stores/workspace";
+import {
+  DEFAULT_FONT_SIZE,
+  MAX_FONT_SIZE,
+  MIN_FONT_SIZE,
+  useWorkspace,
+} from "./stores/workspace";
 import { report, useFeedback } from "./stores/feedback";
 import { documents } from "./services/documents/controller";
 import { native, onNativeEvent } from "./services/tauri";
 import { shortcut } from "./services/documents/shortcuts";
+import { isMac } from "./utils/platform";
 import type { Command } from "./types";
 import "./themes/app.css";
 
@@ -83,6 +89,25 @@ export default function App() {
         case "wrap":
           state.setSettings({ wordWrap: !state.settings.wordWrap });
           break;
+        case "zoomIn":
+        case "zoomOut":
+        case "zoomReset": {
+          const current = state.settings.fontSize || DEFAULT_FONT_SIZE;
+          const next =
+            command === "zoomReset"
+              ? DEFAULT_FONT_SIZE
+              : Math.min(
+                  MAX_FONT_SIZE,
+                  Math.max(
+                    MIN_FONT_SIZE,
+                    current + (command === "zoomIn" ? 1 : -1),
+                  ),
+                );
+          if (next !== current || command === "zoomReset") {
+            state.setSettings({ fontSize: next });
+          }
+          break;
+        }
         case "nextTab":
         case "previousTab": {
           const index = state.active ? state.order.indexOf(state.active) : 0;
@@ -221,10 +246,28 @@ export default function App() {
       }
     };
     const showSettings = () => setSettings(true);
+    let wheelDelta = 0;
+    let lastWheelAt = 0;
+    const onWheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || (isMac && event.metaKey))) return;
+      if (settings || palette || useFeedback.getState().question) return;
+      if (event.deltaY === 0) return;
+      event.preventDefault();
+      const now = Date.now();
+      if (now - lastWheelAt > 250) wheelDelta = 0;
+      lastWheelAt = now;
+      wheelDelta += event.deltaY;
+      if (Math.abs(wheelDelta) >= 24) {
+        run(wheelDelta < 0 ? "zoomIn" : "zoomOut");
+        wheelDelta = 0;
+      }
+    };
     window.addEventListener("keydown", keyboard, true);
+    window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("rustpad-settings", showSettings);
     return () => {
       window.removeEventListener("keydown", keyboard, true);
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("rustpad-settings", showSettings);
     };
   }, [run, settings, palette]);

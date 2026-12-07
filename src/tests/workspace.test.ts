@@ -41,7 +41,7 @@ describe("document metadata", () => {
       theme: "pink",
       fontFamily: "<bad>",
     });
-    expect(settings.fontSize).toBe(28);
+    expect(settings.fontSize).toBe(48);
     expect(settings.tabSize).toBe(2);
     expect(settings.autoSave).toBe(false);
     expect(settings.theme).toBe("dark");

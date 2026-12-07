@@ -29,7 +29,6 @@ export function ToolBar({ run }: { run: (command: Command) => void }) {
   const order = useWorkspace((state) => state.order);
   const busy = useWorkspace((state) => state.busy);
   const settings = useWorkspace((state) => state.settings);
-  const setSettings = useWorkspace((state) => state.setSettings);
   const t = useI18n(settings.languageUI ?? "en");
 
   const canSave = Boolean(active && busy === 0);
@@ -157,22 +156,14 @@ export function ToolBar({ run }: { run: (command: Command) => void }) {
       <button
         className="npp-tool-btn"
         title={t.zoomIn}
-        onClick={() =>
-          setSettings({
-            fontSize: Math.min(32, (settings.fontSize || 14) + 1),
-          })
-        }
+        onClick={() => run("zoomIn")}
       >
         <ZoomIn size={15} className="text-emerald-600" />
       </button>
       <button
         className="npp-tool-btn"
         title={t.zoomOut}
-        onClick={() =>
-          setSettings({
-            fontSize: Math.max(9, (settings.fontSize || 14) - 1),
-          })
-        }
+        onClick={() => run("zoomOut")}
       >
         <ZoomOut size={15} className="text-emerald-600" />
       </button>

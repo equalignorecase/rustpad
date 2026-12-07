@@ -2,12 +2,16 @@ import { create } from "zustand";
 import { isMac } from "../utils/platform";
 import type { DocumentInfo, DocumentMeta, Entry, Settings } from "../types";
 
+export const MIN_FONT_SIZE = 8;
+export const MAX_FONT_SIZE = 48;
+export const DEFAULT_FONT_SIZE = 13;
+
 export function settingsForPlatform(mac: boolean): Settings {
   return {
     theme: "dark",
     languageUI: "en",
     fontFamily: mac ? "Menlo" : "Consolas",
-    fontSize: 13,
+    fontSize: DEFAULT_FONT_SIZE,
     tabSize: 4,
     indentWithTabs: false,
     wordWrap: false,
@@ -49,7 +53,10 @@ export function validateSettings(input: unknown): Settings {
   if (fonts.includes(String(value.fontFamily)))
     settings.fontFamily = String(value.fontFamily);
   if (typeof value.fontSize === "number" && Number.isFinite(value.fontSize))
-    settings.fontSize = Math.min(28, Math.max(10, Math.round(value.fontSize)));
+    settings.fontSize = Math.min(
+      MAX_FONT_SIZE,
+      Math.max(MIN_FONT_SIZE, Math.round(value.fontSize)),
+    );
   if (typeof value.tabSize === "number" && Number.isFinite(value.tabSize))
     settings.tabSize = Math.min(8, Math.max(2, Math.round(value.tabSize)));
   if (value.preferredEnding === "CRLF" || value.preferredEnding === "LF")

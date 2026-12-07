@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
-import { useWorkspace, fonts } from "../../stores/workspace";
+import {
+  MAX_FONT_SIZE,
+  MIN_FONT_SIZE,
+  useWorkspace,
+  fonts,
+} from "../../stores/workspace";
 import { documents } from "../../services/documents/controller";
 import { Modal } from "../ui/dialog";
 import { checkForUpdates, installUpdate, openReleasePage } from "../../services/updates";
@@ -121,8 +126,8 @@ export function SettingsDialog({
           {t.fontSize}
           <input
             type="number"
-            min={10}
-            max={28}
+            min={MIN_FONT_SIZE}
+            max={MAX_FONT_SIZE}
             value={settings.fontSize}
             onChange={(e) => setSettings({ fontSize: Number(e.target.value) })}
           />

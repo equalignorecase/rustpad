@@ -190,6 +190,22 @@ export function MenuBar({ run }: { run: (command: Command) => void }) {
       },
       { divider: true, label: "" },
       {
+        label: t.zoomIn,
+        shortcut: shortcutLabel("zoomIn"),
+        action: () => run("zoomIn"),
+      },
+      {
+        label: t.zoomOut,
+        shortcut: shortcutLabel("zoomOut"),
+        action: () => run("zoomOut"),
+      },
+      {
+        label: t.zoomReset,
+        shortcut: shortcutLabel("zoomReset"),
+        action: () => run("zoomReset"),
+      },
+      { divider: true, label: "" },
+      {
         label: t.palette,
         shortcut: shortcutLabel("palette"),
         action: () => run("palette"),

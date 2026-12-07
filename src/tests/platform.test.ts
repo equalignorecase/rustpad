@@ -36,6 +36,23 @@ describe("Windows keyboard conventions", () => {
     expect(shortcutLabel("nextTab", false)).toBe("Ctrl+Tab");
     expect(shortcutLabel("quit", false)).toBe("Alt+F4");
     expect(shortcutLabel("saveAs", true)).toBe("⇧⌘S");
+    expect(shortcutLabel("zoomIn", true)).toBe("⌘+");
+    expect(shortcutLabel("zoomOut", false)).toBe("Ctrl+-");
+    expect(shortcutLabel("zoomReset", true)).toBe("⌘0");
+  });
+  it("dispatches zoom in, zoom out, and reset shortcuts on macOS and Windows", () => {
+    expect(shortcut({ key: "=", metaKey: true }, true)).toBe("zoomIn");
+    expect(shortcut({ key: "+", metaKey: true, shiftKey: true }, true)).toBe(
+      "zoomIn",
+    );
+    expect(shortcut({ key: "-", metaKey: true }, true)).toBe("zoomOut");
+    expect(shortcut({ key: "0", metaKey: true }, true)).toBe("zoomReset");
+    expect(shortcut({ key: "=", ctrlKey: true }, false)).toBe("zoomIn");
+    expect(shortcut({ key: "+", ctrlKey: true, shiftKey: true }, false)).toBe(
+      "zoomIn",
+    );
+    expect(shortcut({ key: "-", ctrlKey: true }, false)).toBe("zoomOut");
+    expect(shortcut({ key: "0", ctrlKey: true }, false)).toBe("zoomReset");
   });
 });
 

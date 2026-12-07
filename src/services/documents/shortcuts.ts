@@ -25,6 +25,10 @@ export function shortcut(event: KeyInput, mac = isMac): Command | null {
           "}": "nextTab",
           "[": "previousTab",
           "{": "previousTab",
+          "+": "zoomIn",
+          "=": "zoomIn",
+          "_": "zoomOut",
+          "-": "zoomOut",
         } as Record<string, Command>
       )[key] ?? null
     );
@@ -42,6 +46,10 @@ export function shortcut(event: KeyInput, mac = isMac): Command | null {
         p: "palette",
         ",": "settings",
         b: "sidebar",
+        "=": "zoomIn",
+        "+": "zoomIn",
+        "-": "zoomOut",
+        "0": "zoomReset",
       } as Record<string, Command>
     )[key] ?? null
   );
@@ -61,6 +69,9 @@ const keys: Partial<Record<Command, [string, boolean?]>> = {
   sidebar: ["B"],
   nextTab: ["]", true],
   previousTab: ["[", true],
+  zoomIn: ["+"],
+  zoomOut: ["-"],
+  zoomReset: ["0"],
 };
 export function shortcutLabel(command: Command, mac = isMac): string {
   if (!mac) {

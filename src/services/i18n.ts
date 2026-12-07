@@ -58,6 +58,7 @@ export const translations = {
     print: "Print",
     zoomIn: "Zoom In",
     zoomOut: "Zoom Out",
+    zoomReset: "Reset Zoom",
 
     // Status bar
     statusModified: "Modified",
@@ -152,6 +153,7 @@ export const translations = {
     print: "พิมพ์เอกสาร",
     zoomIn: "ขยายตัวอักษร",
     zoomOut: "ย่อตัวอักษร",
+    zoomReset: "รีเซ็ตขนาดตัวอักษร",
 
     // Status bar
     statusModified: "แก้ไขแล้ว",
