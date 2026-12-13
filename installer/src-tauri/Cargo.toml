@@ -1,6 +1,6 @@
 [package]
 name = "rustpad-setup"
-version = "0.1.1"
+version = "0.1.2"
 description = "Custom setup and uninstaller for RustPad"
 authors = ["RustPad Contributors"]
 edition = "2024"

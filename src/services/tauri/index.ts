@@ -1,6 +1,10 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type {
+  CloudDocument,
+  CloudSaveResult,
+  CloudSettingsSync,
+  CloudStatus,
   Config,
   DocumentInfo,
   Encoding,
@@ -94,6 +98,27 @@ export const native = {
   openReleasePage: (url: string) => call<void>("open_release_page", { url }),
   installUpdate: (installerUrl: string, checksumsUrl: string) =>
     call<void>("install_update", { installerUrl, checksumsUrl }),
+  cloudStatus: () => call<CloudStatus>("cloud_status"),
+  cloudSignUp: (email: string, password: string, name: string) =>
+    call<CloudStatus>("cloud_sign_up", { email, password, name }),
+  cloudSignIn: (email: string, password: string) =>
+    call<CloudStatus>("cloud_sign_in", { email, password }),
+  cloudSignOut: () => call<void>("cloud_sign_out"),
+  cloudListDocuments: () => call<CloudDocument[]>("cloud_list_documents"),
+  cloudSaveDocument: (doc: {
+    id: string;
+    title: string;
+    content: string;
+    language: string;
+    encoding: Encoding;
+    lineEnding: string;
+    bom: boolean;
+    expectedRevision: number | null;
+  }) => call<CloudSaveResult>("cloud_save_document", { doc }),
+  cloudDeleteDocument: (id: string) =>
+    call<void>("cloud_delete_document", { id }),
+  cloudSyncSettings: (settings: Settings, push: boolean) =>
+    call<CloudSettingsSync>("cloud_sync_settings", { settings, push }),
   listFolder: (id: string) =>
     call<{ entries: Entry[]; truncated: boolean }>("list_folder", { id }),
   openEntry: (id: string) => call<OpenBatch>("open_entry", { id }),

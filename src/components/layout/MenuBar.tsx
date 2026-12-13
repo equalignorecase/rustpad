@@ -287,6 +287,11 @@ export function MenuBar({ run }: { run: (command: Command) => void }) {
     ],
     [t.help]: [
       {
+        label: t.cloudSync,
+        action: () => run("cloud"),
+      },
+      { divider: true, label: "" },
+      {
         label: t.checkUpdates,
         action: () => void promptUpdateCheck(),
       },

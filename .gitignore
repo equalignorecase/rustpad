@@ -28,3 +28,6 @@ dist-ssr
 
 .pnpm-store/
 release/
+.neon/
+.env
+.env.*

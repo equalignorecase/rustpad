@@ -52,6 +52,8 @@ export const translations = {
 
     // Help menu
     checkUpdates: "Check for Updates",
+    cloudSync: "Cloud Sync",
+    saveToCloud: "Save Tab to Cloud",
     about: "About RustPad",
 
     // Toolbar tooltips
@@ -147,6 +149,8 @@ export const translations = {
 
     // Help menu
     checkUpdates: "ตรวจสอบการอัปเดต",
+    cloudSync: "ซิงค์ Cloud (Neon)",
+    saveToCloud: "บันทึกแท็บนี้ลง Cloud",
     about: "เกี่ยวกับ RustPad",
 
     // Toolbar tooltips

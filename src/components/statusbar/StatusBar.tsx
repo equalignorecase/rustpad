@@ -1,13 +1,16 @@
 import { shortcutLabel } from "../../services/documents/shortcuts";
 import { useCursor, useWorkspace } from "../../stores/workspace";
+import { useCloud } from "../../stores/cloud";
 import { documents } from "../../services/documents/controller";
 import { languageLabel, languageModes } from "../../services/editor/languages";
 import { useI18n } from "../../services/i18n";
-import type { Encoding, Ending } from "../../types";
+import type { Command, Encoding, Ending } from "../../types";
 import { runEditorCommand } from "../editor/EditorPane";
 
-export function StatusBar() {
+export function StatusBar({ run }: { run?: (command: Command) => void }) {
   const cursor = useCursor();
+  const cloudStatus = useCloud((state) => state.status);
+  const syncState = useCloud((state) => state.syncState);
   const active = useWorkspace((state) => state.active);
   const doc = useWorkspace((state) =>
     state.active ? state.documents[state.active] : undefined,
@@ -118,7 +121,24 @@ export function StatusBar() {
         </select>
       </div>
 
-      {/* 7. INS Mode indicator */}
+      {/* 7. Cloud sync status */}
+      <button
+        className="npp-status-box npp-status-interactive"
+        onClick={() => run?.("cloud")}
+        title={t.cloudSync}
+      >
+        <span>
+          {cloudStatus.signedIn
+            ? syncState === "syncing"
+              ? "Cloud: Syncing…"
+              : syncState === "offline"
+                ? "Cloud: Offline"
+                : `Cloud: ${cloudStatus.email ?? "Synced"}`
+            : "Cloud"}
+        </span>
+      </button>
+
+      {/* 8. INS Mode indicator */}
       <div className="npp-status-box npp-status-ins" title="Insert / Overwrite Mode">
         <span>INS</span>
       </div>

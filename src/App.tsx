@@ -8,6 +8,7 @@ import { EditorPane, runEditorCommand } from "./components/editor/EditorPane";
 import { DocumentMap } from "./components/editor/DocumentMap";
 import { StatusBar } from "./components/statusbar/StatusBar";
 import { SettingsDialog } from "./components/dialogs/SettingsDialog";
+import { CloudDialog } from "./components/dialogs/CloudDialog";
 import { CommandPalette } from "./components/dialogs/CommandPalette";
 import { UnsavedChangesDialog } from "./components/dialogs/UnsavedChangesDialog";
 import { ToastSystem } from "./components/dialogs/ToastSystem";
@@ -17,6 +18,7 @@ import {
   MIN_FONT_SIZE,
   useWorkspace,
 } from "./stores/workspace";
+import { useCloud } from "./stores/cloud";
 import { report, useFeedback } from "./stores/feedback";
 import { documents } from "./services/documents/controller";
 import { native, onNativeEvent } from "./services/tauri";
@@ -29,6 +31,7 @@ export default function App() {
   const theme = useWorkspace((state) => state.settings.theme);
   const closing = useWorkspace((state) => state.closing);
   const [settings, setSettings] = useState(false);
+  const [cloudOpen, setCloudOpen] = useState(false);
   const [palette, setPalette] = useState(false);
   const [find, setFind] = useState<"find" | "replace" | null>(null);
   const [showDocMap, setShowDocMap] = useState(false);
@@ -83,6 +86,9 @@ export default function App() {
         case "settings":
           setSettings(true);
           break;
+        case "cloud":
+          setCloudOpen(true);
+          break;
         case "sidebar":
           setShowDocMap((prev) => !prev);
           break;
@@ -134,7 +140,7 @@ export default function App() {
     return () => media.removeEventListener("change", update);
   }, [theme]);
   useEffect(() => {
-    void documents.initialize();
+    void documents.initialize().then(() => void useCloud.getState().init());
     let disposed = false;
     const registrations = Promise.all([
       onNativeEvent("request-close", () => void documents.quit()),
@@ -237,6 +243,7 @@ export default function App() {
       if (
         command &&
         !settings &&
+        !cloudOpen &&
         !palette &&
         !useFeedback.getState().question
       ) {
@@ -250,7 +257,8 @@ export default function App() {
     let lastWheelAt = 0;
     const onWheel = (event: WheelEvent) => {
       if (!(event.ctrlKey || (isMac && event.metaKey))) return;
-      if (settings || palette || useFeedback.getState().question) return;
+      if (settings || cloudOpen || palette || useFeedback.getState().question)
+        return;
       if (event.deltaY === 0) return;
       event.preventDefault();
       const now = Date.now();
@@ -270,7 +278,7 @@ export default function App() {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("rustpad-settings", showSettings);
     };
-  }, [run, settings, palette]);
+  }, [run, settings, cloudOpen, palette]);
   return (
     <div className="app-shell">
       <Titlebar run={run} />
@@ -290,8 +298,9 @@ export default function App() {
           </div>
         </div>
       </div>
-      <StatusBar />
+      <StatusBar run={run} />
       <SettingsDialog open={settings} onClose={() => setSettings(false)} />
+      <CloudDialog open={cloudOpen} onClose={() => setCloudOpen(false)} />
       {palette && (
         <CommandPalette onClose={() => setPalette(false)} run={run} />
       )}

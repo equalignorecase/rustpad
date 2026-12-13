@@ -16,6 +16,7 @@ import {
   WrapText,
   Map,
   Printer,
+  Cloud,
   Settings,
 } from "lucide-react";
 import { useWorkspace } from "../../stores/workspace";
@@ -184,6 +185,13 @@ export function ToolBar({ run }: { run: (command: Command) => void }) {
 
       <span className="npp-tool-divider" />
 
+      <button
+        className="npp-tool-btn"
+        title={t.cloudSync}
+        onClick={() => run("cloud")}
+      >
+        <Cloud size={15} className="text-sky-600" />
+      </button>
       <button
         className="npp-tool-btn"
         title={`${t.preferences} (${shortcutLabel("settings")})`}

@@ -3,6 +3,9 @@ use crate::{
     models::{Config, Document, SessionTab},
     services::{
         backups::{self, BackupEntry},
+        cloud::{
+            self, CloudDocument, CloudSaveRequest, CloudSaveResult, CloudSettingsSync, CloudStatus,
+        },
         config,
         files::{Files, destination, existing_fingerprint},
         updater,
@@ -520,6 +523,80 @@ pub async fn open_entry(id: String, backend: State<'_, Backend>) -> Result<OpenB
             path
         };
     open_paths(&backend, vec![path])
+}
+
+#[tauri::command]
+pub async fn cloud_status(backend: State<'_, Backend>) -> Result<CloudStatus> {
+    Ok(cloud::status(&cloud::session_path(&backend.config_path)))
+}
+
+#[tauri::command]
+pub async fn cloud_sign_up(
+    email: String,
+    password: String,
+    name: String,
+    backend: State<'_, Backend>,
+) -> Result<CloudStatus> {
+    let path = cloud::session_path(&backend.config_path);
+    tauri::async_runtime::spawn_blocking(move || cloud::sign_up(&path, &email, &password, &name))
+        .await
+        .map_err(|_| AppError::new("internal", "Sign-up task failed."))?
+}
+
+#[tauri::command]
+pub async fn cloud_sign_in(
+    email: String,
+    password: String,
+    backend: State<'_, Backend>,
+) -> Result<CloudStatus> {
+    let path = cloud::session_path(&backend.config_path);
+    tauri::async_runtime::spawn_blocking(move || cloud::sign_in(&path, &email, &password))
+        .await
+        .map_err(|_| AppError::new("internal", "Sign-in task failed."))?
+}
+
+#[tauri::command]
+pub async fn cloud_sign_out(backend: State<'_, Backend>) -> Result<()> {
+    cloud::clear_session(&cloud::session_path(&backend.config_path))
+}
+
+#[tauri::command]
+pub async fn cloud_list_documents(backend: State<'_, Backend>) -> Result<Vec<CloudDocument>> {
+    let path = cloud::session_path(&backend.config_path);
+    tauri::async_runtime::spawn_blocking(move || cloud::list_documents(&path))
+        .await
+        .map_err(|_| AppError::new("internal", "Cloud list task failed."))?
+}
+
+#[tauri::command]
+pub async fn cloud_save_document(
+    doc: CloudSaveRequest,
+    backend: State<'_, Backend>,
+) -> Result<CloudSaveResult> {
+    let path = cloud::session_path(&backend.config_path);
+    tauri::async_runtime::spawn_blocking(move || cloud::save_document(&path, doc))
+        .await
+        .map_err(|_| AppError::new("internal", "Cloud save task failed."))?
+}
+
+#[tauri::command]
+pub async fn cloud_delete_document(id: String, backend: State<'_, Backend>) -> Result<()> {
+    let path = cloud::session_path(&backend.config_path);
+    tauri::async_runtime::spawn_blocking(move || cloud::delete_document(&path, &id))
+        .await
+        .map_err(|_| AppError::new("internal", "Cloud delete task failed."))?
+}
+
+#[tauri::command]
+pub async fn cloud_sync_settings(
+    settings: serde_json::Value,
+    push: bool,
+    backend: State<'_, Backend>,
+) -> Result<CloudSettingsSync> {
+    let path = cloud::session_path(&backend.config_path);
+    tauri::async_runtime::spawn_blocking(move || cloud::sync_settings(&path, settings, push))
+        .await
+        .map_err(|_| AppError::new("internal", "Cloud settings sync task failed."))?
 }
 
 #[tauri::command]

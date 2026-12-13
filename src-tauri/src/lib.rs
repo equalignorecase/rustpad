@@ -82,6 +82,14 @@ pub fn run() {
             commands::check_update,
             commands::open_release_page,
             commands::install_update,
+            commands::cloud_status,
+            commands::cloud_sign_up,
+            commands::cloud_sign_in,
+            commands::cloud_sign_out,
+            commands::cloud_list_documents,
+            commands::cloud_save_document,
+            commands::cloud_delete_document,
+            commands::cloud_sync_settings,
         ])
         .build(tauri::generate_context!())
         .expect("RustPad could not start");
