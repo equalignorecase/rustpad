@@ -201,7 +201,7 @@ export function SettingsDialog({
           <button
             className="button small"
             onClick={() => void check()}
-            disabled={checking}
+            disabled={checking || installing}
           >
             {checking ? "Checking…" : "Check for updates"}
           </button>

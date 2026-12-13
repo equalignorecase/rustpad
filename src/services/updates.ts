@@ -26,8 +26,9 @@ export async function openReleasePage(info: UpdateInfo) {
 }
 
 /**
- * Downloads, SHA-256 verifies, and silently launches the Windows setup binary
- * before closing the running editor so the update applies in place.
+ * Downloads, SHA-256 verifies, and applies the platform update package
+ * (silent setup.exe on Windows, in-place .app swap on macOS) before closing
+ * the running editor so the update applies and relaunches automatically.
  */
 export async function installUpdate(info: UpdateInfo): Promise<boolean> {
   if (!info.installerUrl || !info.checksumsUrl) {
@@ -55,7 +56,7 @@ export async function installUpdate(info: UpdateInfo): Promise<boolean> {
   try {
     useFeedback
       .getState()
-      .notify(`Downloading RustPad v${info.latestVersion}...`);
+      .notify(`Downloading and installing RustPad v${info.latestVersion}...`);
     await native.installUpdate(info.installerUrl, info.checksumsUrl);
     return true;
   } catch (error) {
@@ -65,8 +66,8 @@ export async function installUpdate(info: UpdateInfo): Promise<boolean> {
 }
 
 /**
- * Interactive check used by toolbar entry points: toasts when up to date,
- * or offers in-app update on Windows / browser release page fallback.
+ * Interactive check used by toolbar/menu entry points: toasts when up to date,
+ * or offers one-click in-app update on Windows & macOS / browser fallback.
  */
 export async function promptUpdateCheck() {
   const info = await checkForUpdates();

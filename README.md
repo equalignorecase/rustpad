@@ -196,7 +196,7 @@ pnpm tauri build --bundles app,dmg
 
 ทดสอบกับเครื่อง Apple Silicon ที่มีอยู่ ส่วน Intel, Universal และการรันบน macOS 13.3 จริงยังต้องตรวจบน target เหล่านั้น หน้าแอปใช้ WebKit รุ่นใหม่ การรองรับ macOS เก่ากว่านี้อาจต้องอัปเดตหรือเพิ่ม CSS fallback
 
-Bundle ID คือ `app.rustpad.editor` รุ่น `0.1.2` สร้างไอคอนจาก `src-tauri/icon.svg` ได้ด้วยคำสั่ง:
+Bundle ID คือ `app.rustpad.editor` รุ่น `0.1.3` สร้างไอคอนจาก `src-tauri/icon.svg` ได้ด้วยคำสั่ง:
 
 ```sh
 pnpm tauri icon src-tauri/icon.svg
